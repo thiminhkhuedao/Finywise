@@ -14,7 +14,9 @@
     "loading": "Chargement...",
     "start": "Start",
     "abandon": "Abandon",
-    "name": "Nom"
+    "name": "Nom",
+    "recurring": "Récurrent",
+    "locked": "Verrouillé"
   },
   "navigation": {
     "dashboard": "Tableau de bord",
@@ -83,7 +85,7 @@
     "edit_category": "Modifier la catégorie",
     "namePlaceholder": "Nom",
     "icon": "Icône",
-    "Amount": "Montant",
+    "amount": "Montant",
     "monthly_budget": "Budget mensuel",
     "color": "Couleur",
     "enter_name": "Entrez un nom.",
@@ -158,7 +160,34 @@
     "yearSaving": "Résilier les abonnements signalés permet d'économiser {{amount}} par an.",
     "alternative": "Alternative",
     "howToCancel": "Comment résilier →",
-    "script": "Script"
+    "script": "Script",
+    "cancelSteps": [
+      "Connecte-toi au site du service (pas à l'application).",
+      "Va dans Paramètres du compte → Abonnement → Résilier.",
+      "Si tu ne trouves pas l'option, écris au support du service avec l'objet « Résiliation de mon abonnement ».",
+      "Vérifie ton relevé bancaire 30 jours plus tard pour confirmer."
+    ],
+    "negotiateSteps": [
+      "Appelle ou écris au support.",
+      "Dis : « Je suis abonné depuis X ans et je pense résilier à cause des hausses de prix. »",
+      "Attends : ils proposent souvent 1 à 3 mois à moitié prix.",
+      "Sinon : « J'ai vu des tarifs plus bas pour les nouveaux abonnés. Pouvez-vous vous aligner ? »",
+      "Meilleur moment : du mardi au jeudi, de 10 h à 14 h, pour les conseillers fidélisation."
+    ],
+    "alt": {
+      "netflix": "Disney+ (moins cher)",
+      "spotify": "YouTube Music",
+      "disneyplus": "Apple TV+",
+      "amazonprime": "Livraison gratuite sur les grosses commandes",
+      "appletv": "Offre groupée Disney+",
+      "adobecc": "Affinity Suite (achat unique)",
+      "microsoft365": "LibreOffice (gratuit)",
+      "gym": "Applis de sport à la maison",
+      "nordvpn": "Proton VPN (offre gratuite)",
+      "icloud": "Google Photos (gratuit)",
+      "headspace": "Insight Timer (gratuit)",
+      "duolingo": "Duolingo (version gratuite)"
+    }
   },
   "insights": {
     "title": "Analyses",
@@ -223,25 +252,31 @@
     "items": {
       "nospend3": {
         "name": "Défi 3 jours sans dépenses",
-        "desc": "Évitez les dépenses inutiles pendant 3 jours."
+        "desc": "Évitez les dépenses inutiles pendant 3 jours.",
+        "reward": "Badge « Dépense zéro »"
       },
       "weekend": {
         "name": "Week-end sans dépenses",
-        "desc": "Ne dépensez rien pendant le week-end."
+        "desc": "Ne dépensez rien pendant le week-end.",
+        "reward": "Badge « Week-end zen »"
       },
       "cook5": {
         "name": "Cuisine maison",
-        "desc": "Préparez vos repas à la maison pendant 5 jours."
+        "desc": "Préparez vos repas à la maison pendant 5 jours.",
+        "reward": "Badge « Chef maison »"
       },
       "save10": {
         "name": "Épargner 10 %",
-        "desc": "Épargnez au moins 10 % de vos revenus ce mois-ci."
+        "desc": "Épargnez au moins 10 % de vos revenus ce mois-ci.",
+        "reward": "Badge « Épargnant »"
       },
       "budget30": {
         "name": "Respecter son budget",
-        "desc": "Restez dans votre budget pendant 30 jours."
+        "desc": "Restez dans votre budget pendant 30 jours.",
+        "reward": "Badge « Budget maîtrisé »"
       }
-    }
+    },
+    "failed": "Défi échoué. Tu peux en relancer un."
   },
   "settings": {
     "title": "Réglages",

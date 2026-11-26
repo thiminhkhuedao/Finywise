@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { View, Text, ScrollView, StyleSheet, TouchableOpacity, Alert, Modal } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useAppState, useComputed } from '../state';
+import { useAppState, useComputed, today } from '../state';
+import { periodKey } from '../logic';
 import { Card, SectionTitle, Button, Empty, Row } from '../components/UI';
 import { colors, spacing, radius } from '../theme';
 import { useTranslation } from 'react-i18next';
@@ -61,7 +62,6 @@ export default function RecurringScreen({ navigation }) {
   const { t } = useTranslation();
   const { fmt } = useComputed();
   const [showAdd, setShowAdd] = useState(false);
-  const month = new Date().toISOString().slice(0,7);
 
   const handleAdd = (data) => {
     dispatch({ type: 'ADD_RECURRING', payload: { ...data, id: Date.now().toString(36), lastApplied: null } });
@@ -91,13 +91,13 @@ export default function RecurringScreen({ navigation }) {
 
       {(state.recurringExpenses || []).map(r => {
         const cat = state.budgets.find(b => b.id === r.categoryId);
-        const applied = r.lastApplied === month;
+        const applied = r.lastApplied === periodKey(r.frequency, today());
         return (
           <Card key={r.id} style={{marginBottom:10}}>
             <View style={s.recurRow}>
               <View style={{flex:1}}>
                 <Text style={s.recurName}>{r.name}</Text>
-                <Text style={s.recurSub}>{cat?.key ? t(`budget.${cat.key}`)  : t('budget.uncategorized')}  {' · '}{r.frequency}</Text>
+                <Text style={s.recurSub}>{cat?.key ? t(`budget.${cat.key}`)  : t('budget.uncategorized')}  {' · '}{t(`recurring.${r.frequency}`)}</Text>
               </View>
               <View style={{alignItems:'flex-end'}}>
                 <Text style={[s.recurAmt, {color:colors.danger}]}>{fmt(r.amount)}</Text>

@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useReducer, useEffect } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { computeStreak, dueRecurring, periodKey } from './logic';
 
 const STORAGE_KEY = 'finywise_state_v1';
 
@@ -22,7 +23,7 @@ function reducer(state, action) {
   switch (action.type) {
     
     case 'LOAD': {
-    const map = {  Housing: 'housing', Food: 'food', Transport: 'transport', Fun: 'fun', Logement: 'housing', Nourriture: 'food', Transport: 'transport', Loisirs: 'fun',};
+    const map = {  Housing: 'housing', Food: 'food', Transport: 'transport', Fun: 'fun', Logement: 'housing', Nourriture: 'food', Loisirs: 'fun',};
     const budgets = (action.payload.budgets || []).map(b => {if (b.key) return b;
     return {  ...b, key: map[b.name] || null,};});
 
@@ -60,6 +61,26 @@ function reducer(state, action) {
     case 'ADD_RECURRING':     return { ...state, recurringExpenses: [...state.recurringExpenses, action.payload] };
     case 'UPDATE_RECURRING':  return { ...state, recurringExpenses: state.recurringExpenses.map(r => r.id === action.payload.id ? { ...r, ...action.payload } : r) };
     case 'DELETE_RECURRING':  return { ...state, recurringExpenses: state.recurringExpenses.filter(r => r.id !== action.payload) };
+    case 'APPLY_RECURRING': {
+      // payload : [{ id, key, tx }] — une transaction par dépense récurrente due,
+      // et lastApplied = identifiant de la période (ex. "2026-11", "2026-W48", "2026").
+      const items = action.payload;
+      let budgets = state.budgets;
+      items.forEach(({ tx }) => {
+        if (tx.categoryId) {
+          budgets = budgets.map(b => b.id === tx.categoryId ? { ...b, spent: b.spent + tx.amount } : b);
+        }
+      });
+      return {
+        ...state,
+        transactions: [...state.transactions, ...items.map(i => i.tx)],
+        budgets,
+        recurringExpenses: state.recurringExpenses.map(r => {
+          const it = items.find(i => i.id === r.id);
+          return it ? { ...r, lastApplied: it.key } : r;
+        }),
+      };
+    }
     case 'ADD_GOAL':          return { ...state, savingsGoals: [...state.savingsGoals, action.payload] };
     case 'UPDATE_GOAL':       return { ...state, savingsGoals: state.savingsGoals.map(g => g.id === action.payload.id ? { ...g, ...action.payload } : g) };
     case 'DELETE_GOAL':       return { ...state, savingsGoals: state.savingsGoals.filter(g => g.id !== action.payload) };
@@ -96,6 +117,37 @@ export function StateProvider({ children }) {
     if (!state.loaded) return;
     AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(state)).catch(() => {});
   }, [state]);
+
+  // Applique les dépenses récurrentes dues (une transaction par période).
+  // Une fois lastApplied mis à jour, le calcul ne les renvoie plus : pas de boucle.
+  useEffect(() => {
+    if (!state.loaded) return;
+    const day = today();
+    const due = dueRecurring(state.recurringExpenses, day);
+    if (!due.length) return;
+    dispatch({
+      type: 'APPLY_RECURRING',
+      payload: due.map(r => ({
+        id: r.id,
+        key: periodKey(r.frequency, day),
+        tx: { id: uid(), desc: r.name, amount: r.amount, date: day, type: 'expense', categoryId: r.categoryId || null, recurring: true },
+      })),
+    });
+  }, [state.loaded, state.recurringExpenses]);
+
+  // Met à jour la série de jours sous le budget quotidien.
+  useEffect(() => {
+    if (!state.loaded) return;
+    const current = computeStreak({
+      transactions: state.transactions,
+      budgets: state.budgets,
+      income: state.profile.monthlyIncome || 0,
+      todayStr: today(),
+    });
+    if (current !== state.streak.current) {
+      dispatch({ type: 'UPDATE_STREAK', payload: { current, lastDate: today() } });
+    }
+  }, [state.loaded, state.transactions, state.budgets, state.profile.monthlyIncome]);
 
   return (
     <StateContext.Provider value={{ state, dispatch }}>

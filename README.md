@@ -16,6 +16,7 @@ Scan the QR code with Expo Go on your phone.
 ```
 src/
   state.js              — Global state + AsyncStorage
+  logic.js              — Pure logic: streak, recurring periods, challenge rules (tested)
   theme.js              — Colors, spacing, radius
   components/UI.js      — Shared UI components
   screens/
@@ -33,6 +34,14 @@ src/
     ReportScreen.js      
     SubscriptionsScreen.js 
 ```
+
+## Tests
+
+```bash
+npm test
+```
+
+Unit tests cover the pure logic in `src/logic.js` (spending streak, recurring expense periods, challenge evaluation). They use Node's built-in test runner (Node 20.10+), no extra dependency.
 
 ## Publishing
 

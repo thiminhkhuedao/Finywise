@@ -8,39 +8,33 @@ import { colors, spacing, radius } from '../theme';
 import { useTranslation } from 'react-i18next';
 
 const SUB_DB = {
-  'Netflix':      { icon:'', cat:'Entertainment', alt:'Disney+ (cheaper)' },
-  'Spotify':      { icon:'', cat:'Music', alt:'YouTube Music' },
-  'Disney+':      { icon:'', cat:'Entertainment', alt:'Apple TV+' },
-  'Amazon Prime': { icon:'', cat:'Shopping', alt:'Free delivery on big orders' },
-  'Apple TV+':    { icon:'', cat:'Entertainment', alt:'Disney+ bundle' },
-  'Adobe CC':     { icon:'', cat:'Software', alt:'Affinity Suite (one-time)' },
-  'Microsoft 365':{ icon:'', cat:'Software', alt:'LibreOffice (free)' },
-  'Gym':          { icon:'', cat:'Health', alt:'Home workout apps' },
-  'NordVPN':      { icon:'', cat:'Software', alt:'Proton VPN free tier' },
-  'iCloud':       { icon:'', cat:'Software', alt:'Google Photos (free)' },
-  'Headspace':    { icon:'', cat:'Health', alt:'Insight Timer (free)' },
-  'Duolingo':     { icon:'', cat:'Education', alt:'Free Duolingo tier' },
+  'Netflix':      { key:'netflix', icon:'', cat:'Entertainment', alt:'Disney+ (cheaper)' },
+  'Spotify':      { key:'spotify', icon:'', cat:'Music', alt:'YouTube Music' },
+  'Disney+':      { key:'disneyplus', icon:'', cat:'Entertainment', alt:'Apple TV+' },
+  'Amazon Prime': { key:'amazonprime', icon:'', cat:'Shopping', alt:'Free delivery on big orders' },
+  'Apple TV+':    { key:'appletv', icon:'', cat:'Entertainment', alt:'Disney+ bundle' },
+  'Adobe CC':     { key:'adobecc', icon:'', cat:'Software', alt:'Affinity Suite (one-time)' },
+  'Microsoft 365':{ key:'microsoft365', icon:'', cat:'Software', alt:'LibreOffice (free)' },
+  'Gym':          { key:'gym', icon:'', cat:'Health', alt:'Home workout apps' },
+  'NordVPN':      { key:'nordvpn', icon:'', cat:'Software', alt:'Proton VPN free tier' },
+  'iCloud':       { key:'icloud', icon:'', cat:'Software', alt:'Google Photos (free)' },
+  'Headspace':    { key:'headspace', icon:'', cat:'Health', alt:'Insight Timer (free)' },
+  'Duolingo':     { key:'duolingo', icon:'', cat:'Education', alt:'Free Duolingo tier' },
 };
 
-const CANCEL_STEPS = [
-  'Log in to the service website (not the app).',
-  'Go to Account Settings → Subscription → Cancel.',
-  'If not found: email support@[service].com with subject "Cancel my subscription".',
-  'Check your bank statement 30 days later to confirm.',
-];
-
-const NEGOTIATE_STEPS = [
-  "Call or chat the support team.",
-  "Say: 'I've been a subscriber for X years and considering cancelling due to price increases.'",
-  "Wait — they often offer 1–3 months at 50% off.",
-  "If not: 'I've seen lower rates for new subscribers. Can you match that?'",
-  "Best time: Tuesday–Thursday 10am–2pm for retention agents.",
-];
+// Texte traduit de l'alternative. Les abonnements créés avant la correction n'ont
+// pas de altKey : on retrouve le service d'après son nom, sinon on garde le texte stocké.
+function altText(sub, t) {
+  const key = sub.altKey
+    || (Object.entries(SUB_DB).find(([k]) => (sub.name || '').toLowerCase().includes(k.toLowerCase())) || [])[1]?.key;
+  return key ? t(`subscriptions.alt.${key}`, { defaultValue: sub.alternative }) : sub.alternative;
+}
 
 function ScriptModal({ visible, sub, type, onClose }) {
   const { t } = useTranslation();
   if (!sub) return null;
-  const steps = type === 'cancel' ? CANCEL_STEPS : NEGOTIATE_STEPS;
+  const list = t(type === 'cancel' ? 'subscriptions.cancelSteps' : 'subscriptions.negotiateSteps', { returnObjects: true });
+  const steps = Array.isArray(list) ? list : [];
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
       <View style={s.overlay}>
@@ -76,7 +70,7 @@ function AddSubModal({ visible, onClose, onSave }) {
   const submit = () => {
     if (!name) return Alert.alert(t('subscriptions.enterName'));
     const db = Object.entries(SUB_DB).find(([k])=>name.toLowerCase().includes(k.toLowerCase()));
-    onSave({ name, icon, amount:parseFloat(amount)||0, alternative:db?db[1].alt:null, status:'review', usageLevel:'monthly', previousAmount:null });
+    onSave({ name, icon, amount:parseFloat(amount)||0, alternative:db?db[1].alt:null, altKey:db?db[1].key:null, status:'review', usageLevel:'monthly', previousAmount:null });
     setName(''); setAmount(''); onClose();
   };
 
@@ -154,13 +148,13 @@ export default function SubscriptionsScreen({ navigation }) {
           </View>
           <View style={{alignItems:'flex-end'}}>
             <Text style={[s.subAmt,{color:sc}]}>{fmt(sub.amount)}</Text>
-            <Text style={{fontSize:10,color:colors.muted}}>/month</Text>
+            <Text style={{fontSize:10,color:colors.muted}}>{t('subscriptions.monthShort')}</Text>
           </View>
         </View>
 
         {sub.alternative && (
           <View style={s.altBox}>
-            <Text style={{fontSize:12,color:colors.muted}}><Text style={{color:colors.accent2,fontWeight:'500'}}>Alternative: </Text>{sub.alternative}</Text>
+            <Text style={{fontSize:12,color:colors.muted}}><Text style={{color:colors.accent2,fontWeight:'500'}}>{t('subscriptions.alternative')} : </Text>{altText(sub, t)}</Text>
           </View>
         )}
 

@@ -2,16 +2,18 @@ import React from 'react';
 import { View, Text, ScrollView, StyleSheet, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import { useAppState } from '../state';
+import { useAppState, today } from '../state';
+import { evaluateChallenge } from '../logic';
 import { Card, SectionTitle, Button, TipBox } from '../components/UI';
 import { colors, spacing, radius } from '../theme';
 
+// kind : comment le défi est vérifié (voir evaluateChallenge dans src/logic.js)
 const CHALLENGES = [
-  { id:'nospend3', nameKey:'challenges.items.nospend3.name', descKey:'challenges.items.nospend3.desc', days:3 },
-  { id:'weekend', nameKey:'challenges.items.weekend.name', descKey:'challenges.items.weekend.desc', days:2 },
-  { id:'cook5', nameKey:'challenges.items.cook5.name', descKey:'challenges.items.cook5.desc', days:5 },
-  { id:'save10', nameKey:'challenges.items.save10.name', descKey:'challenges.items.save10.desc', days:30 },
-  { id:'budget30', nameKey:'challenges.items.budget30.name', descKey:'challenges.items.budget30.desc', days:30 },
+  { id:'nospend3', kind:'nospend',  nameKey:'challenges.items.nospend3.name', descKey:'challenges.items.nospend3.desc', rewardKey:'challenges.items.nospend3.reward', days:3 },
+  { id:'weekend',  kind:'nospend',  nameKey:'challenges.items.weekend.name',  descKey:'challenges.items.weekend.desc',  rewardKey:'challenges.items.weekend.reward',  days:2 },
+  { id:'cook5',    kind:'time',     nameKey:'challenges.items.cook5.name',    descKey:'challenges.items.cook5.desc',    rewardKey:'challenges.items.cook5.reward',    days:5 },
+  { id:'save10',   kind:'income90', nameKey:'challenges.items.save10.name',   descKey:'challenges.items.save10.desc',   rewardKey:'challenges.items.save10.reward',   days:30 },
+  { id:'budget30', kind:'budget',   nameKey:'challenges.items.budget30.name', descKey:'challenges.items.budget30.desc', rewardKey:'challenges.items.budget30.reward', days:30 },
 ];
 
 export default function ChallengesScreen({ navigation }) {
@@ -23,26 +25,27 @@ export default function ChallengesScreen({ navigation }) {
     ? CHALLENGES.find(c => c.id === state.activeChallenge)
     : null;
 
-  const startDate = state.challengeStartDate
-    ? new Date(state.challengeStartDate)
-    : null;
+  // Progression calculée à partir des vraies transactions depuis le début du défi.
+  const evaluation = activeChallenge && state.challengeStartDate
+    ? evaluateChallenge(activeChallenge, {
+        startDate: state.challengeStartDate,
+        todayStr: today(),
+        transactions: state.transactions,
+        income: state.profile.monthlyIncome || 0,
+        budgets: state.budgets,
+      })
+    : { daysIn: 0, progress: 0, failed: false, done: false };
 
-  const daysIn = startDate
-    ? Math.floor((new Date() - startDate) / (1000 * 60 * 60 * 24))
-    : 0;
+  const { daysIn, progress, failed, done } = evaluation;
 
   const daysLeft = activeChallenge
     ? Math.max(0, activeChallenge.days - daysIn)
     : 0;
 
-  const progress = activeChallenge
-    ? Math.min(100, Math.round((daysIn / activeChallenge.days) * 100))
-    : 0;
-
   const startChallenge = (id) => {
     dispatch({
       type: 'START_CHALLENGE',
-      payload: { id, date: new Date().toISOString().slice(0, 10) }
+      payload: { id, date: today() }
     });
   };
 
@@ -113,11 +116,22 @@ export default function ChallengesScreen({ navigation }) {
                 </Text>
               </View>
 
-              {daysLeft === 0 ? (
+              {failed ? (
+                <View style={s.completeBox}>
+                  <Text style={s.completeText}>{t('challenges.failed')}</Text>
+
+                  <Button
+                    label={t('challenges.startNew')}
+                    variant="secondary"
+                    style={{ marginTop: 10 }}
+                    onPress={() => dispatch({ type:'END_CHALLENGE' })}
+                  />
+                </View>
+              ) : done ? (
                 <View style={s.completeBox}>
                   <Text style={{ fontSize: 32 }}></Text>
                   <Text style={s.completeText}>
-                    {t('challenges.completed', { reward: activeChallenge.reward})}
+                    {t('challenges.completed', { reward: t(activeChallenge.rewardKey) })}
                   </Text>
 
                   <Button
@@ -157,7 +171,7 @@ export default function ChallengesScreen({ navigation }) {
                   {t(c.descKey)}
                 </Text>
                 <Text style={s.challengeMeta}>
-                  {t('challenges.meta', { days: c.days, reward: c.reward })}
+                  {t('challenges.meta', { days: c.days })} · {t('challenges.reward', { reward: t(c.rewardKey) })}
                 </Text>
               </View>
 

@@ -14,7 +14,9 @@
     "loading": "Loading...",
     "start": "Start",
     "abandon": "Abandon",
-    "name": "Name"
+    "name": "Name",
+    "recurring": "Recurring",
+    "locked": "Locked"
   },
   "navigation": {
     "dashboard": "Dashboard",
@@ -158,7 +160,34 @@
     "yearSaving": "Cancelling flagged subscriptions saves {{amount}} per year.",
     "alternative": "Alternative",
     "howToCancel": "How to cancel",
-    "script": "Script"
+    "script": "Script",
+    "cancelSteps": [
+      "Log in to the service website (not the app).",
+      "Go to Account Settings → Subscription → Cancel.",
+      "If you can't find it, email the service's support team with the subject \"Cancel my subscription\".",
+      "Check your bank statement 30 days later to confirm."
+    ],
+    "negotiateSteps": [
+      "Call or chat with the support team.",
+      "Say: \"I've been a subscriber for X years and I'm considering cancelling because of price increases.\"",
+      "Wait: they often offer 1–3 months at 50% off.",
+      "If not: \"I've seen lower rates for new subscribers. Can you match that?\"",
+      "Best time: Tuesday–Thursday, 10am–2pm, for retention agents."
+    ],
+    "alt": {
+      "netflix": "Disney+ (cheaper)",
+      "spotify": "YouTube Music",
+      "disneyplus": "Apple TV+",
+      "amazonprime": "Free delivery on big orders",
+      "appletv": "Disney+ bundle",
+      "adobecc": "Affinity Suite (one-time)",
+      "microsoft365": "LibreOffice (free)",
+      "gym": "Home workout apps",
+      "nordvpn": "Proton VPN free tier",
+      "icloud": "Google Photos (free)",
+      "headspace": "Insight Timer (free)",
+      "duolingo": "Free Duolingo tier"
+    }
   },
   "insights": {
     "title": "Insights",
@@ -223,25 +252,31 @@
     "items": {
       "nospend3": {
         "name": "3-Day No-Spend Challenge",
-        "desc": "Avoid unnecessary spending for 3 days."
+        "desc": "Avoid unnecessary spending for 3 days.",
+        "reward": "Zero-Spend badge"
       },
       "weekend": {
         "name": "No-Spend Weekend",
-        "desc": "Spend nothing during the weekend."
+        "desc": "Spend nothing during the weekend.",
+        "reward": "Calm Weekend badge"
       },
       "cook5": {
         "name": "Cook at Home",
-        "desc": "Cook your meals at home for 5 days."
+        "desc": "Cook your meals at home for 5 days.",
+        "reward": "Home Chef badge"
       },
       "save10": {
         "name": "Save 10%",
-        "desc": "Save at least 10% of your income this month."
+        "desc": "Save at least 10% of your income this month.",
+        "reward": "Saver badge"
       },
       "budget30": {
         "name": "Stay on Budget",
-        "desc": "Stay within your budget for 30 days."
+        "desc": "Stay within your budget for 30 days.",
+        "reward": "On-Budget badge"
       }
-    }
+    },
+    "failed": "Challenge failed. You can start a new one."
   },
   "settings": {
     "title": "Settings",
